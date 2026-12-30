@@ -1451,7 +1451,7 @@ function Library:GetIcon(IconName: string)
     end
 
     local Success, Icon = pcall(Icons.GetAsset, Icons, IconName)
-    if not Success then
+    if not Success or not Icon then
         Success, Icon = pcall(Icons.GetAsset, IconName)
     end
     if not Success or not Icon then
