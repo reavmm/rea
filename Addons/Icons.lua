@@ -5,7 +5,6 @@ local IS_GETCUSTOMASSET_BROKEN = false
 local SPRITE_COMMIT = "1c37dd176d79ab42388597aa9dc9e3a1b0dd7416"
 local SPRITE_VERSION = "2026-09-01T03:49:17.713242330+00:00"
 
--- Запасные картинки на серверах Roblox: используются, если локальные файлы не удалось получить
 local SpriteAssets = {
 	"rbxassetid://97854828246256",
 	"rbxassetid://96738291359702",
@@ -52,7 +51,6 @@ if writefile and readfile and isfile and isfolder and makefolder and getcustomas
 			local Path = `lucide-icons/{Sheet}.png`
 			local Valid = false
 
-			-- уже скачанный файл годится только если это настоящий PNG (раньше мог закешироваться битый файл)
 			if isfile(Path) and not ShouldUpdate then
 				local Ok, Data = pcall(readfile, Path)
 				Valid = Ok and IsValidPng(Data)
@@ -80,7 +78,6 @@ if writefile and readfile and isfile and isfolder and makefolder and getcustomas
 			end
 		end
 
-		-- версию записываем только после успешной загрузки, иначе при следующем запуске попробуем снова
 		if AllLoaded then
 			pcall(writefile, "lucide-icons/version.txt", SPRITE_VERSION)
 		end
