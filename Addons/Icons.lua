@@ -15,19 +15,19 @@ local function IsValidPng(Data)
 end
 
 local function Download(Url)
-	local Ok, Body = pcall(function()
-		return game:HttpGet(Url)
-	end)
-	if Ok and type(Body) == "string" and Body ~= "" then
-		return Body
-	end
-
 	local Request = request or http_request or (syn and syn.request) or (http and http.request)
 	if Request then
-		local Ok2, Response = pcall(Request, { Url = Url, Method = "GET" })
-		if Ok2 and type(Response) == "table" and type(Response.Body) == "string" then
+		local Ok, Response = pcall(Request, { Url = Url, Method = "GET" })
+		if Ok and type(Response) == "table" and type(Response.Body) == "string" and IsValidPng(Response.Body) then
 			return Response.Body
 		end
+	end
+
+	local Ok2, Body = pcall(function()
+		return game:HttpGet(Url, true)
+	end)
+	if Ok2 and IsValidPng(Body) then
+		return Body
 	end
 
 	return nil
@@ -51,18 +51,41 @@ if writefile and readfile and isfile and isfolder and makefolder and getcustomas
 			local Path = `lucide-icons/{Sheet}.png`
 			local Valid = false
 
-			if isfile(Path) and not ShouldUpdate then
+			local LocalValid = false
+			if isfile(Path) then
 				local Ok, Data = pcall(readfile, Path)
-				Valid = Ok and IsValidPng(Data)
+				LocalValid = Ok and IsValidPng(Data)
 			end
 
-			if not Valid then
-				local Body = Download(
-					`https://raw.githubusercontent.com/mstudio45/lucide-roblox-direct/{SPRITE_COMMIT}/spritesheets/{Sheet}.png`
-				)
+			if LocalValid and not ShouldUpdate then
+				Valid = true
+			else
+				local Urls = {
+					`https://raw.githubusercontent.com/mstudio45/lucide-roblox-direct/{SPRITE_COMMIT}/spritesheets/{Sheet}.png`,
+					`https://cdn.jsdelivr.net/gh/mstudio45/lucide-roblox-direct@{SPRITE_COMMIT}/spritesheets/{Sheet}.png`,
+					`https://fastly.jsdelivr.net/gh/mstudio45/lucide-roblox-direct@{SPRITE_COMMIT}/spritesheets/{Sheet}.png`,
+				}
+
+				local Body = nil
+				for _, Url in Urls do
+					for Attempt = 1, 3 do
+						local Result = Download(Url)
+						if IsValidPng(Result) then
+							Body = Result
+							break
+						end
+						task.wait(0.3)
+					end
+					if Body then
+						break
+					end
+				end
+
 				if IsValidPng(Body) then
 					local Ok = pcall(writefile, Path, Body)
 					Valid = Ok
+				elseif LocalValid then
+					Valid = true
 				end
 			end
 
